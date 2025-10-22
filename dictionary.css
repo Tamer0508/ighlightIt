@@ -132,6 +132,37 @@
   margin: 20px 0;
 }
 
+.translation-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.delete-icon {
+  width: 14px;
+  height: 14px;
+  opacity: 0.6;
+  cursor: pointer;
+  margin-left: 8px;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.delete-icon:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.fade-out {
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: all 0.25s ease;
+}
+
+
+
+
+
 
 @keyframes fadeIn {
   from { opacity: 0; transform: scale(0.97); }

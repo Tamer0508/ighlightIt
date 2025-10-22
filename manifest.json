@@ -1,11 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Just Highlight It",
-  "version": "1.0",
+  "version": "1.4",
   "permissions": ["storage", "contextMenus", "scripting", "activeTab", "webRequest", "webRequestBlocking"],
   "background": {
     "service_worker": "background.js"
   },
+  "action": {
+    "default_popup": "popup.html"
+  },
+
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
@@ -14,6 +18,8 @@
     }
   ],
   "host_permissions": [
+    "https://*/*",
+    "http://*/*",
     "https://libretranslate.de/*",
     "https://libretranslate.com/*",
     "https://translate.argosopentech.com/*",
