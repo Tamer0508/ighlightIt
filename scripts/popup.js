@@ -101,7 +101,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener("DOMContentLoaded", () => {
   const themeSelect = document.getElementById("theme");
-
   let darkLink = document.getElementById("dark-theme");
   let lightLink = document.getElementById("light-theme");
 

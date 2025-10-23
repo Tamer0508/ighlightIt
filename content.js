@@ -21,6 +21,7 @@ function applyTheme(theme) {
 chrome.storage.sync.get({ language: "en" }, (res) => {
   currentLanguage = res.language;
 });
+
 chrome.storage.sync.get({ themeColor: "#6366f1" }, (res) => {
   currentThemeColor = res.themeColor;
 });

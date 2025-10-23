@@ -321,8 +321,7 @@ input:checked+.slider:before {
 body, .popup {
     transition: background 0.3s ease, color 0.3s ease;
 }
-  
-/* ===== Плавное переключение темы ===== */
+
 body.theme-fade {
     animation: themeFade 0.3s ease-in-out;
   }
@@ -331,8 +330,7 @@ body.theme-fade {
     from { opacity: 0.3; filter: blur(2px); }
     to { opacity: 1; filter: blur(0); }
   }
-
-  /* ===== Неоновое свечение акцента ===== */
+  /*Неоновое свечение акцента */
 :root {
     --accent: #6c63ff;
 }

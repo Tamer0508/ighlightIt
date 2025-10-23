@@ -67,7 +67,6 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
 });
 
-// для открытия popup (из content.js)
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg && msg.action === "openPopupMenu") {
     if (chrome.action && chrome.action.openPopup) {
@@ -79,6 +78,7 @@ chrome.runtime.onMessage.addListener((msg) => {
     }
   }
 });
+
 chrome.commands.onCommand.addListener((command) => {
   if (command === "open-popup") {
     if (chrome.action && chrome.action.openPopup) {
