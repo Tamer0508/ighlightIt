@@ -18,7 +18,6 @@ function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
 }
 
-// === Загрузка языка ===
 chrome.storage.sync.get({ language: "en" }, (res) => {
   currentLanguage = res.language;
 });
