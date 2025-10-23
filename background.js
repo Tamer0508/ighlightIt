@@ -1,6 +1,4 @@
-// background.js
 chrome.runtime.onInstalled.addListener(() => {
-  // Добавляем пункты контекстного меню
   chrome.contextMenus.create({
     id: "addToDictionary",
     title: "Добавить в словарь",
@@ -20,7 +18,6 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
-// Обработка клика по пунктам
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!tab || !tab.id) return;
 
@@ -30,7 +27,6 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
 
   if (info.menuItemId === "translate-selection") {
-    // info.selectionText может содержать выделение
     chrome.tabs.sendMessage(tab.id, { action: "translateSelection", text: info.selectionText });
     return;
   }
@@ -39,10 +35,8 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     const raw = (info.selectionText || "").trim();
     if (!raw) return;
 
-    // получаем язык пользователя
     chrome.storage.sync.get({ language: 'en' }, async (res) => {
       const lang = res.language || 'en';
-      // переводим через Google
       try {
         const resp = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${lang}&dt=t&q=${encodeURIComponent(raw)}`);
         const data = await resp.json();
@@ -76,7 +70,6 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 // для открытия popup (из content.js)
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg && msg.action === "openPopupMenu") {
-    // В MV3 :
     if (chrome.action && chrome.action.openPopup) {
       chrome.action.openPopup().catch(() => {
         chrome.runtime.openOptionsPage?.();
@@ -86,3 +79,23 @@ chrome.runtime.onMessage.addListener((msg) => {
     }
   }
 });
+chrome.commands.onCommand.addListener((command) => {
+  if (command === "open-popup") {
+    if (chrome.action && chrome.action.openPopup) {
+      chrome.action.openPopup().catch(() => {
+        chrome.runtime.openOptionsPage?.();
+      });
+    } else {
+      chrome.runtime.openOptionsPage?.();
+    }
+  }
+
+  if (command === "open-dictionary") {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (tabs[0]?.id) {
+        chrome.tabs.sendMessage(tabs[0].id, { action: "openDictionary" });
+      }
+    });
+  }
+});
+

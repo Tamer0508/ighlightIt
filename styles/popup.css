@@ -1,12 +1,7 @@
 body {
-    background: #1e1f2b;
-    min-width: 340px;
-    min-height: 285px;
-    border-radius: 0 !important;
-    background-clip: border-box !important;
-    overflow: hidden;
     margin: 0;
     padding: 0;
+    background: transparent;
     font-family: sans-serif;
     overflow-x: hidden;
 }
@@ -15,9 +10,13 @@ body {
 /* Popup */
 
 .popup {
+    position: fixed;
+    top: 10px;
+    right: 10px;
     width: 350px;
     height: 295px;
     background: #1e1f2b;
+    border-radius: 16px;
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
     color: white;
     display: flex;
@@ -70,7 +69,6 @@ h2 {
 }
 
 .section-title {
-    margin: 8px;
     font-size: 13px;
     font-weight: bold;
 }
@@ -217,8 +215,12 @@ input:checked+.slider:before {
     background: #f0f0f0;
 }
 
+
+/* Beautiful Dropdown Styles */
+
 .dropdown {
     width: 100%;
+    margin-top: 8px;
     padding: 8px 12px;
     background: #2a2b3e;
     border: 1px solid #3a3b5f;
@@ -227,21 +229,6 @@ input:checked+.slider:before {
     font-size: 12px;
     cursor: pointer;
     appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    position: relative;
-    transition: all 0.3s ease;
-    outline: none;
-}
-
-.dropdown2 {
-    width: 100%;
-    padding: 8px 12px;
-    color: #f0f0f0;
-    background: #2a2b3e;
-    border: 1px solid #3a3b5f;
-    border-radius: 8px;
-    cursor: pointer;
     -webkit-appearance: none;
     -moz-appearance: none;
     position: relative;
@@ -259,6 +246,9 @@ input:checked+.slider:before {
     box-shadow: 0 0 0 2px rgba(108, 99, 255, 0.2);
     background: #2f3045;
 }
+
+
+/* Custom dropdown arrow */
 
 .dropdown-wrapper {
     position: relative;
@@ -282,6 +272,9 @@ input:checked+.slider:before {
     transform: translateY(-50%) rotate(180deg);
 }
 
+
+/* Dropdown options styling */
+
 .dropdown option {
     background: #2a2b3e;
     color: white;
@@ -299,6 +292,8 @@ input:checked+.slider:before {
     color: white;
 }
 
+
+/* Modern scrollbar for dropdown */
 
 .dropdown::-webkit-scrollbar {
     width: 6px;

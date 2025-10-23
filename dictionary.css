@@ -1,3 +1,23 @@
+:root[data-theme="dark"] {
+  --bg-color: #22222a;
+  --header-bg: #22222a;
+  --text-color: #ffffff;
+  --subtext-color: #ddd;
+  --border-color: rgba(255, 255, 255, 0.3);
+  --hover-bg: rgba(255, 255, 255, 0.05);
+  --delete-hover: 1;
+}
+
+:root[data-theme="light"] {
+  --bg-color: #ffffff;
+  --header-bg: #f6f6f6;
+  --text-color: #222;
+  --subtext-color: #444;
+  --border-color: rgba(0, 0, 0, 0.2);
+  --hover-bg: rgba(0, 0, 0, 0.05);
+  --delete-hover: 0.8;
+}
+
 #dictionary-overlay {
   position: fixed;
   top: 0;
@@ -17,7 +37,7 @@
 }
 
 #dictionary-container {
-  background: #22222a;
+  background: var(--bg-color);
   width: 460px;
   border-radius: 16px;
   overflow: hidden;
@@ -25,16 +45,19 @@
   display: flex;
   flex-direction: column;
   max-height: 80%;
+  color: var(--text-color);
+  transition: background 0.3s, color 0.3s;
 }
 
 #dictionary-header {
-  background: #22222a;
-  color: white;
+  background: var(--header-bg);
+  color: var(--text-color);
   padding: 10px 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+  border-bottom: 2px solid var(--border-color);
+  transition: background 0.3s, color 0.3s;
 }
 
 #logo-area {
@@ -63,7 +86,8 @@
   width: 22px;
   height: 22px;
   cursor: pointer;
-  transition: transform 0.15s ease;
+  transition: transform 0.15s ease, filter 0.3s;
+  filter: invert(var(--delete-hover));
 }
 
 #header-buttons img:hover {
@@ -82,15 +106,15 @@
   grid-template-columns: 1fr 1fr;
   font-weight: 600;
   font-size: 15px;
-  color: white;
-  background: #22222a;
-  border-bottom: 1px solid #ddd;
+  color: var(--text-color);
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border-color);
   text-align: left;
 }
 
 #table-header div {
   padding: 10px 14px;
-  border-right: 1px solid #ddd;
+  border-right: 1px solid var(--border-color);
 }
 
 #table-header div:last-child {
@@ -101,14 +125,18 @@
   padding: 20px;
   display: flex;
   flex-direction: column;
-  color:#eee;
+  color: var(--subtext-color);
 }
 
 .word-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border-color);
   transition: background 0.15s ease;
+}
+
+.word-row:hover {
+  background: var(--hover-bg);
 }
 
 .word-cell, .translation-cell {
@@ -116,27 +144,24 @@
 }
 
 .word-cell {
-  border-right: 1px solid #eee;
+  border-right: 1px solid var(--border-color);
   font-weight: 500;
-  color: white;
+  color: var(--text-color);
 }
 
 .translation-cell {
-  color: #ffffff;
+  color: var(--text-color);
   font-style: italic;
-}
-
-.empty {
-  text-align: center;
-  color: #999;
-  margin: 20px 0;
-}
-
-.translation-cell {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.empty {
+  text-align: center;
+  color: var(--subtext-color);
+  margin: 20px 0;
 }
 
 .delete-icon {
@@ -146,6 +171,7 @@
   cursor: pointer;
   margin-left: 8px;
   transition: opacity 0.2s, transform 0.2s;
+  filter: invert(var(--delete-hover));
 }
 
 .delete-icon:hover {
@@ -159,11 +185,6 @@
   transition: all 0.25s ease;
 }
 
-
-
-
-
-
 @keyframes fadeIn {
   from { opacity: 0; transform: scale(0.97); }
   to { opacity: 1; transform: scale(1); }
@@ -173,5 +194,3 @@
   from { opacity: 1; transform: scale(1); }
   to { opacity: 0; transform: scale(0.97); }
 }
-
-

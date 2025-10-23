@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Just Highlight It",
-  "version": "1.4",
+  "version": "1.9",
   "permissions": ["storage", "contextMenus", "scripting", "activeTab", "webRequest", "webRequestBlocking"],
   "background": {
     "service_worker": "background.js"
@@ -9,6 +9,21 @@
   "action": {
     "default_popup": "popup.html"
   },
+  "commands": {
+  "open-popup": {
+    "suggested_key": {
+      "default": "Alt+T"
+    },
+    "description": "Открыть настройки JHI"
+  },
+  "open-dictionary": {
+    "suggested_key": {
+      "default": "Alt+Q"
+    },
+    "description": "Открыть словарь"
+  }
+},
+
 
   "content_scripts": [
     {

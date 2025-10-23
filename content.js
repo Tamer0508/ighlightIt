@@ -1,9 +1,29 @@
 let currentLanguage = "en";
 let translationCache = {};
+let currentTheme = "dark";
+
+chrome.storage.sync.get({ theme: "dark" }, (res) => {
+  currentTheme = res.theme;
+  applyTheme(currentTheme);
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "sync" && changes.theme) {
+    currentTheme = changes.theme.newValue;
+    applyTheme(currentTheme);
+  }
+});
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+}
 
 // === Загрузка языка ===
 chrome.storage.sync.get({ language: "en" }, (res) => {
   currentLanguage = res.language;
+});
+chrome.storage.sync.get({ themeColor: "#6366f1" }, (res) => {
+  currentThemeColor = res.themeColor;
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -71,13 +91,11 @@ async function showDictionary() {
     setTimeout(() => overlay?.remove(), 200);
   });
 
-  // === Кнопка настроек (открывает popup меню) ===
+  // === Кнопка настроек (popup) ===
   document.getElementById("settings-icon").addEventListener("click", async () => {
     try {
-      // пробуем открыть popup (для Manifest V3)
       await chrome.runtime.sendMessage({ action: "openPopupMenu" });
     } catch {
-      // fallback — откроет options page, если popup не откроется
       chrome.runtime.openOptionsPage?.();
     }
   });
@@ -104,7 +122,7 @@ async function batchTranslate(words, sourceLang = "auto", targetLang = "ru") {
   return results;
 }
 
-// === Загрузка слов ===
+// === Загрузка словаря ===
 async function loadDictionary() {
   chrome.storage.local.get({ dictionary: [], translationCache: {} }, async (data) => {
     translationCache = data.translationCache || {};
@@ -145,7 +163,6 @@ async function loadDictionary() {
       const translation =
         translationCache[`${word}|${currentLanguage}`] || "—";
 
-      // Красивый формат с заглавных букв
       const prettyWord =
         word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
       const prettyTranslation =
@@ -189,157 +206,205 @@ async function loadDictionary() {
   });
 }
 
-chrome.runtime.onMessage.addListener((msg) => {
-  if (msg.action === "openDictionary") showDictionary();
-});chrome.runtime.onMessage.addListener(async (msg) => {
-  if (msg.action === "translateSelection") {
-    const selection = window.getSelection();
-    const text = selection.toString().trim();
-    if (!text) return;
+// === Обработчик перевода выделенного текста ===
+// === Обработчик перевода выделенного текста ===
+async function showTranslationPopup(text, rect) {
+  const oldPopup = document.getElementById("translate-popup");
+  if (oldPopup) oldPopup.remove();
 
-    const oldPopup = document.getElementById("translate-popup");
-    if (oldPopup) oldPopup.remove();
+  const popup = document.createElement("div");
+  popup.id = "translate-popup";
+  popup.innerHTML = `
+    <div class="translate-header">
+      <span>Translation</span>
+      <button id="close-translate">×</button>
+    </div>
+    <div class="translate-body">Translating...</div>
+  `;
+  document.body.appendChild(popup);
 
-    const popup = document.createElement("div");
-    popup.id = "translate-popup";
-    popup.innerHTML = `
-      <div class="translate-header">
-        <span>Translation</span>
-        <button id="close-translate">×</button>
-      </div>
-      <div class="translate-body">Translating...</div>
-    `;
-    document.body.appendChild(popup);
-
-    const style = document.createElement("style");
-    style.textContent = `
-      #translate-popup {
-        position: absolute;
-        z-index: 999999;
-        max-width: 380px;
-        min-width: 220px;
-        background: linear-gradient(145deg, #1c1c1c, #2a2a2a);
-        color: #fff;
-        font-family: 'Segoe UI', sans-serif;
-        font-size: 14px;
-        border-radius: 12px;
-        box-shadow: 0 4px 16px rgba(0,0,0,0.4);
-        padding: 12px;
-        animation: fadeIn 0.15s ease;
-        backdrop-filter: blur(8px);
-      }
-
-      .translate-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-weight: 600;
-        border-bottom: 1px solid rgba(255,255,255,0.1);
-        padding-bottom: 6px;
-        margin-bottom: 8px;
-      }
-
-      #close-translate {
-        background: none;
-        border: none;
-        color: #aaa;
-        font-size: 18px;
-        cursor: pointer;
-        transition: color 0.2s;
-      }
-      #close-translate:hover {
-        color: #fff;
-      }
-
-      .translate-body {
-        line-height: 1.5;
-        word-wrap: break-word;
-      }
-
-      @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(-4px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-    `;
-    document.head.appendChild(style);
-
-    // === Позиционирование ===
-    const range = selection.rangeCount ? selection.getRangeAt(0) : null;
-    const rect = range ? range.getBoundingClientRect() : null;
-
-    let popupX = rect?.left + window.scrollX;
-    let popupY = rect?.top + window.scrollY - 80;
-
-    if (!rect || (!rect.width && !rect.height)) {
-      popupX = window.innerWidth / 2 - 150;
-      popupY = window.innerHeight / 2 - 100;
+  const style = document.createElement("style");
+  style.textContent = `
+    #translate-popup {
+      position: absolute;
+      z-index: 999999;
+      max-width: 380px;
+      min-width: 220px;
+      background: linear-gradient(145deg, #1c1c1c, #2a2a2a);
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      padding: 12px;
+      animation: fadeIn 0.15s ease;
+      backdrop-filter: blur(8px);
     }
-
-    popup.style.left = `${popupX}px`;
-    popup.style.top = `${popupY}px`;
-
-    // === Перевод ===
-    try {
-      const res = await fetch(
-        `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ru&dt=t&q=${encodeURIComponent(text)}`
-      );
-      const data = await res.json();
-      const translated = data[0]?.map((a) => a[0]).join(" ") || "—";
-      popup.querySelector(".translate-body").textContent = translated;
-    } catch {
-      popup.querySelector(".translate-body").textContent = "Ошибка перевода";
+    .translate-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
     }
+    #close-translate {
+      background: none;
+      border: none;
+      color: #aaa;
+      font-size: 18px;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    #close-translate:hover { color: #fff; }
+    .translate-body { line-height: 1.5; word-wrap: break-word; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  `;
+  document.head.appendChild(style);
 
-    const closeBtn = document.getElementById("close-translate");
-    closeBtn.addEventListener("click", () => popup.remove());
-
-    document.addEventListener("mousedown", function handler(e) {
-      if (!popup.contains(e.target)) {
-        popup.remove();
-        document.removeEventListener("mousedown", handler);
-      }
-    });
+  // === Умное позиционирование ===
+  let popupX = rect?.left + window.scrollX;
+  let popupY = rect?.top + window.scrollY - popup.offsetHeight - 10;
+  if (popupX + popup.offsetWidth > window.innerWidth) {
+    popupX = window.innerWidth - popup.offsetWidth - 10;
   }
-});
+  if (popupY < window.scrollY) {
+    popupY = rect.bottom + window.scrollY + 10;
+  }
+  popup.style.left = `${popupX}px`;
+  popup.style.top = `${popupY}px`;
+
+  // === Перевод ===
+  try {
+    const res = await fetch(
+      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${currentLanguage}&dt=t&q=${encodeURIComponent(text)}`
+    );
+    const data = await res.json();
+    const translated = data[0]?.map((a) => a[0]).join(" ") || "—";
+    popup.querySelector(".translate-body").textContent = translated;
+  } catch {
+    popup.querySelector(".translate-body").textContent = "Ошибка перевода";
+  }
+
+  // === Закрытие popup ===
+  const closeBtn = document.getElementById("close-translate");
+
+  const removePopup = () => {
+    popup.remove();
+    document.removeEventListener("mousedown", outsideHandler, true);
+  };
+
+  closeBtn.addEventListener("click", removePopup);
+
+  function outsideHandler(e) {
+    if (!popup.contains(e.target)) {
+      removePopup();
+    }
+  }
+
+  // ✅ Важно: capture=true, чтобы ловить клик ДО всплытия (фикс двойного клика)
+  document.addEventListener("mousedown", outsideHandler, true);
+}
+
+
+// === Обработчики событий ===
+function autoTranslateHandler() {
+  const text = window.getSelection().toString().trim();
+  if (text.length === 0) return;
+  const rect = window.getSelection().getRangeAt(0).getBoundingClientRect();
+  showTranslationPopup(text, rect);
+}
+
+function clickTranslateHandler(e) {
+  const selection = window.getSelection();
+  if (!selection.isCollapsed) return; // если уже выделено — игнорируем
+
+  const range = document.caretRangeFromPoint
+    ? document.caretRangeFromPoint(e.clientX, e.clientY)
+    : document.caretPositionFromPoint(e.clientX, e.clientY);
+
+  // если клик не попал в текст
+  if (!range || !range.startContainer || range.startContainer.nodeType !== 3) return;
+
+  const textNode = range.startContainer;
+  const text = textNode.textContent || "";
+  const offset = range.startOffset;
+
+  // если текстовый узел пустой или это просто пробелы
+  if (!text.trim()) return;
+
+  // определяем границы слова
+  const leftMatch = text.slice(0, offset).match(/\b[\p{L}\p{N}’'-]+$/u);
+  const rightMatch = text.slice(offset).match(/^[\p{L}\p{N}’'-]+\b/u);
+
+  const left = leftMatch ? offset - leftMatch[0].length : offset;
+  const right = rightMatch ? offset + rightMatch[0].length : offset;
+
+  const word = text.slice(left, right).trim();
+
+  // если слова нет или оно короткое
+  if (!word || word.length < 2) return;
+
+  // выделяем слово
+  const selRange = document.createRange();
+  selRange.setStart(textNode, left);
+  selRange.setEnd(textNode, right);
+  selection.removeAllRanges();
+  selection.addRange(selRange);
+
+  const rect = selRange.getBoundingClientRect();
+
+  // ✅ Проверка: если клик был вне текста (или текст невидим)
+  const inX = e.clientX >= rect.left && e.clientX <= rect.right;
+  const inY = e.clientY >= rect.top && e.clientY <= rect.bottom;
+  if (!rect.width || !rect.height || !inX || !inY) return;
+
+  showTranslationPopup(word, rect);
+}
+
+
+
+// === Включаем режимы в зависимости от настроек ===
 chrome.storage.sync.get({ autoTranslate: false, clickTranslate: false, translateEnabled: true }, (settings) => {
   if (!settings.translateEnabled) return;
+  if (settings.autoTranslate) document.addEventListener('mouseup', autoTranslateHandler);
+  if (settings.clickTranslate) document.addEventListener('click', clickTranslateHandler);
+});
 
-  if (settings.autoTranslate) {
-    document.addEventListener('mouseup', () => {
-      const text = window.getSelection().toString().trim();
-      if (text.length > 0) {
-        chrome.runtime.sendMessage({ action: 'translateSelection' });
-      }
-    });
+// === Реагируем на изменения настроек без перезагрузки ===
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "sync") return;
+
+  if (changes.autoTranslate) {
+    document.removeEventListener('mouseup', autoTranslateHandler);
+    if (changes.autoTranslate.newValue) document.addEventListener('mouseup', autoTranslateHandler);
   }
 
-  if (settings.clickTranslate) {
-    document.addEventListener('click', (e) => {
-      const selection = window.getSelection();
-      if (!selection.isCollapsed) return;
+  if (changes.clickTranslate) {
+    document.removeEventListener('click', clickTranslateHandler);
+    if (changes.clickTranslate.newValue) document.addEventListener('click', clickTranslateHandler);
+  }
+});
 
-      const range = document.caretRangeFromPoint
-        ? document.caretRangeFromPoint(e.clientX, e.clientY)
-        : document.caretPositionFromPoint(e.clientX, e.clientY);
+// === Сообщения из background.js ===
+// === Получаем команду от background.js при клике ПКМ → "JHI — Translate" ===
+chrome.runtime.onMessage.addListener((msg) => {
+  if (msg.action === "openDictionary") {
+    showDictionary();
+  }
 
-      if (!range || !range.startContainer || range.startContainer.nodeType !== 3) return;
-      const textNode = range.startContainer;
-      const text = textNode.textContent;
-      const offset = range.startOffset;
-
-      const left = text.slice(0, offset).search(/\b\w+$/);
-      const right = text.slice(offset).search(/\W/);
-      const word = text.slice(left, right === -1 ? text.length : offset + right);
-
-      if (word && word.trim().length > 0) {
-        const selRange = document.createRange();
-        selRange.setStart(textNode, left);
-        selRange.setEnd(textNode, offset + (right === -1 ? text.length : right));
-        selection.removeAllRanges();
-        selection.addRange(selRange);
-        chrome.runtime.sendMessage({ action: 'translateSelection' });
-      }
-    });
+  if (msg.action === "translateSelection" && msg.text) {
+    // создаём виртуальный прямоугольник по центру экрана, чтобы показать popup
+    const rect = {
+      left: window.innerWidth / 2 - 100,
+      top: window.innerHeight / 2 - 60,
+      bottom: window.innerHeight / 2 + 40
+    };
+    showTranslationPopup(msg.text, rect);
   }
 });
 

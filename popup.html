@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Settings</title>
-  <link rel="stylesheet" href="styles/popup.css">
+  <link id="dark-theme" rel="stylesheet" href="styles/popup-dark.css">
+  <link id="theme-style" rel="stylesheet" href="styles/popup-dark.css">
 </head>
 
 <body>
@@ -16,41 +17,33 @@
 
     <div class="scroll-content">
       <div class="section">
-        <div class="section-title" id="langOpen">Open</div>
-        <div class="shortcut">Ctrl Alt Shift G <span class="edit">Edit</span></div>
+        <div class="section-title" id="langOpen">Open Settings</div>
+        <div class="shortcut">Alt+T<span class="edit" id="editOpen">Edit</span></div>
 
-        <div class="section-title" id="langClose">Close</div>
-        <div class="shortcut">Esc <span class="edit">Edit</span></div>
+        <div class="section-title" id="langClose">Open Dictionary</div>
+        <div class="shortcut">Alt+Q <span class="edit" id="editClose">Edit</span></div>
       </div>
 
       <div class="divider"></div>
 
       <div class="section">
-        <div class="section-title big" id="translateLabel">Translate</div>
+        <div class="section-title big" id="autoTranslateLabel">Auto translate selection</div>
         <label class="switch">
-          <input type="checkbox" id="toggleTranslate" checked>
+          <input type="checkbox" id="toggleAutoTranslate">
           <span class="slider"></span>
         </label>
-        <p class="description" id="langDescription">Fast and convenient translation of highlighted text.</p>
+        <p class="description" id="autoTranslateDesc">Automatically translate highlighted text.</p>
 
         <div class="divider"></div>
 
-<div class="section">
-  <div class="section-title big">Auto translate selection</div>
-  <label class="switch">
-    <input type="checkbox" id="toggleAutoTranslate">
-    <span class="slider"></span>
-  </label>
-  <p class="description">Automatically translate highlighted text.</p>
+        <div class="section-title big" id="clickTranslateLabel">Click to translate</div>
+        <label class="switch">
+          <input type="checkbox" id="toggleClickTranslate">
+          <span class="slider"></span>
+        </label>
+        <p class="description" id="clickTranslateDesc">Click on any word to translate it.</p>
 
-  <div class="section-title big">Click to translate</div>
-  <label class="switch">
-    <input type="checkbox" id="toggleClickTranslate">
-    <span class="slider"></span>
-  </label>
-  <p class="description">Click on any word to translate it.</p>
-</div>
-
+        <div class="divider"></div>
 
         <p id="langLabel">Language</p>
         <select class="dropdown" id="langSelect">
@@ -63,10 +56,12 @@
       <div class="divider"></div>
 
       <div class="customize">
-        <label id="colorLabel">Customize color</label>
-        <div class="color-buttons">
-          <input type="color" id="colorPicker" value="#6366f1" class="color-circle">
-        </div>
+        <label for="theme">Theme:</label>
+            <select id="theme">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+        </select>
+
       </div>
     </div>
   </div>
