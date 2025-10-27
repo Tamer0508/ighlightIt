@@ -300,7 +300,6 @@ input:checked+.slider:before {
     color: white;
 }
 
-/* Scrollbar */
 .dropdown::-webkit-scrollbar {
     width: 6px;
 }
@@ -319,12 +318,10 @@ input:checked+.slider:before {
     background: #9a98e0;
 }
 
-/* Плавное переключение */
 body, .popup {
     transition: background 0.3s ease, color 0.3s ease;
 }
 
-/* ===== Плавное переключение темы ===== */
 body.theme-fade {
     animation: themeFade 0.3s ease-in-out;
 }
@@ -334,7 +331,6 @@ body.theme-fade {
     to { opacity: 1; filter: blur(0); }
 }
 
-  /* Неоновое свечение акцента */
 :root {
     --accent: #6c63ff;
 }
@@ -351,4 +347,72 @@ body.theme-fade {
     transform: scale(1.05);
     transition: all 0.3s ease;
 }
+
+.export-btn {
+    width: 100%;
+    padding: 10px;
+    background: #6c63ff;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .export-btn:hover {
+    background: #5b55d5;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(108, 99, 255, 0.3);
+  }
+  
+  .theme-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  
+  .theme-btn {
+    flex: 1;
+    background: #2a2b3e;
+    color: white;
+    border: 1px solid #3a3b5f;
+    border-radius: 8px;
+    padding: 6px 0;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.3s ease;
+  }
+  
+  .theme-btn:hover {
+    border-color: var(--accent-color);
+    background: #2f3045;
+  }
+  
+  .theme-btn.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: white;
+    box-shadow: 0 0 6px rgba(108, 99, 255, 0.4);
+  }
+
+  .theme-btn {
+    background: #f0f0f7;
+    color: #222;
+    border: 1px solid #ccc;
+  }
+  
+  .theme-btn:hover {
+    background: #e6e6f5;
+    border-color: var(--accent-color);
+  }
+  
+  .theme-btn.active {
+    background: var(--accent-color);
+    color: white;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 6px rgba(108, 99, 255, 0.4);
+  }
+  
   
